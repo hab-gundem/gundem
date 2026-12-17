@@ -198,6 +198,15 @@ main { max-width: 720px; margin: 0 auto; padding: 16px; }
 .karikatur-izgara button { padding: 0; border: 0; background: var(--kart); border-radius: 8px; overflow: hidden; aspect-ratio: 1; }
 .karikatur-izgara img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .karikatur-izgara .bos-satir { grid-column: 1 / -1; }
+.karikatur-izgara button { position: relative; }
+.karikatur-izgara button.okundu img { opacity: .45; }
+.karikatur-izgara button.okundu::after { content: '✓'; position: absolute; right: 4px; bottom: 4px; width: 20px; height: 20px;
+  line-height: 20px; text-align: center; font-size: 13px; border-radius: 50%; background: var(--iyi); color: #fff; }
+/* okunan köşe yazısı ve bağlantılar */
+.kose-yazi.okundu { opacity: .55; }
+.kose-yazi.okundu .yorum-baslik::after, a.yorum-baslik.okundu::after,
+.haberler a.okundu::after, .zaman-cizgisi a.okundu::after { content: ' ✓'; color: var(--iyi); font-weight: 600; }
+.haberler a.okundu, .zaman-cizgisi a.okundu, a.yorum-baslik.okundu { color: var(--soluk); }
 .karikatur-buyuk { position: fixed; inset: 0; z-index: 50; background: #000; overflow: hidden; touch-action: none; }
 .karikatur-sahne { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; touch-action: none; }
 .karikatur-serit { position: absolute; inset: 0; will-change: transform; }

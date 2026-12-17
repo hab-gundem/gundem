@@ -36,6 +36,26 @@ function depoYaz() {
   try { localStorage.setItem(DEPO_ANAHTARI, JSON.stringify(depo)); return true; } catch (e) { return false; }
 }
 
+// Okunanlar (konular dışında): hafıza kartı "h:", köşe yazısı "k:", bağlantı "l:", karikatür "r:" + anahtar.
+// Değer okunduğu gün; OKUNAN_SURE günden eskiler açılışta silinir.
+const OKUNAN_SURE = 120;
+const okunduMu = anahtar => !!depo.okunan?.[anahtar];
+function okunduYap(anahtar) {
+  if (!anahtar || okunduMu(anahtar)) return;
+  (depo.okunan ||= {})[anahtar] = new Date().toLocaleDateString('sv');
+  depoYaz();
+}
+function eskiOkunanlariSil() {
+  const sinir = new Date(Date.now() - OKUNAN_SURE * 864e5).toLocaleDateString('sv');
+  Object.entries(depo.okunan || {}).forEach(([a, g]) => { if (g < sinir) delete depo.okunan[a]; });
+}
+// Dış bağlantı: tıklanınca okundu olur (olaylar bölümündeki data-okunan)
+const okunanLink = (url, sinif = '') => {
+  const a = `l:${url}`;
+  const s = [sinif, okunduMu(a) ? 'okundu' : ''].filter(Boolean).join(' ');
+  return `data-okunan="${esc(a)}"${s ? ` class="${s}"` : ''}`;
+};
+
 function kayit(konu) {
   const k = depo.konular[konu.id] || (depo.konular[konu.id] = { sonAcilma: null, yildiz: false, tekrarlar: [] });
   k.veri = konu; // her açılışta en güncel içerikle tazele
@@ -182,7 +202,7 @@ function yildizDugmesi(id) {
 
 function konuKarti(konu, ek = '') {
   const hafizaMi = kategori(konu) === 'hafiza';
-  const okundu = !hafizaMi && !!depo.konular[konu.id]?.sonAcilma;
+  const okundu = !!depo.konular[konu.id]?.sonAcilma || okunduMu(`h:${konu.id}`);
   const etiket = konu.tur === 'trends' ? '<span class="etiket">Trends</span>'
     : hafizaMi ? `<span class="etiket">${esc(hafizaBolumu(konu).ad)}</span>` : '';
   const kisiler = konu.kisiler?.length ? `<span>${konu.kisiler.map(p => esc(p.ad)).join(', ')}</span>` : '';
@@ -246,12 +266,15 @@ function koseCiz() {
   // metni alınan yazı uygulamada açılır, alınamayan sayfada
   $icerik.innerHTML = [...gruplar].map(([kaynak, liste]) => `<section class="bolum kose-grubu">
       <h3>${esc(kaynak)}</h3>
-      ${liste.map(y => `<a class="yorum kose-yazi" href="${y.metin?.length ? `#/kose/${y.i}` : `${guvenliAdres(y.link)}" target="_blank" rel="noopener`}">
+      ${liste.map(y => `<a class="yorum kose-yazi${okunduMu(koseAnahtari(y)) ? ' okundu' : ''}" data-okunan="${esc(koseAnahtari(y))}"
+          href="${y.metin?.length ? `#/kose/${y.i}` : `${guvenliAdres(y.link)}" target="_blank" rel="noopener`}">
         ${y.yazar ? `<div class="yorum-ust">${esc(y.yazar)}</div>` : ''}
         <div class="yorum-baslik">${esc(y.baslik)}</div>
       </a>`).join('')}
     </section>`).join('');
 }
+
+const koseAnahtari = y => `k:${y.link || y.baslik}`;
 
 // Tek köşe yazısı: yazar · kaynak · tarih, başlık, metin
 function koseYaziCiz(i) {
@@ -261,6 +284,7 @@ function koseYaziCiz(i) {
     $icerik.innerHTML = `<div class="bos">${gundem ? 'Yazı bulunamadı.' : 'Yükleniyor…'}</div>`;
     return;
   }
+  okunduYap(koseAnahtari(y));
   const ust = [y.yazar, y.kaynak, y.tarih && saatYaz(y.tarih)].filter(Boolean).map(esc).join(' · ');
   $icerik.innerHTML = `<article class="kose-oku">
       <div class="yorum-ust">${ust}</div>
@@ -344,7 +368,7 @@ function kisiBlogu(p) {
 }
 
 function haberSatiri(h) {
-  return `<a href="${guvenliAdres(h.link)}" target="_blank" rel="noopener">${esc(h.baslik)}</a>
+  return `<a href="${guvenliAdres(h.link)}" ${okunanLink(h.link)} target="_blank" rel="noopener">${esc(h.baslik)}</a>
     ${h.kaynak ? `<span class="kaynak"> · ${esc(h.kaynak)}</span>` : ''}`;
 }
 
@@ -404,7 +428,7 @@ function yorumBlogu(y) {
   const ust = [y.yazar, y.kaynak].filter(Boolean).map(esc).join(' · ');
   return `<div class="yorum">
     <div class="yorum-ust">${ust}${y.tarih ? ` · <time datetime="${esc(y.tarih)}">${tarihYaz(y.tarih)}</time>` : ''}</div>
-    <a class="yorum-baslik" href="${guvenliAdres(y.link)}" target="_blank" rel="noopener">${esc(y.baslik)}</a>
+    <a ${okunanLink(y.link, 'yorum-baslik')} href="${guvenliAdres(y.link)}" target="_blank" rel="noopener">${esc(y.baslik)}</a>
     ${y.ozet ? `<p>${esc(y.ozet)}</p>` : ''}
   </div>`;
 }
@@ -636,6 +660,8 @@ function tekrarSonucu(hatirladi) {
 // ---------- olaylar ----------
 
 document.addEventListener('click', e => {
+  const okunan = e.target.closest('[data-okunan]');
+  if (okunan) { okunduYap(okunan.dataset.okunan); okunan.classList.add('okundu'); }
   const yildiz = e.target.closest('[data-yildiz]');
   if (yildiz) {
     e.preventDefault();
@@ -788,6 +814,7 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => { /* çevrimdışı özellik olmadan da çalışır */ });
 }
 
+eskiOkunanlariSil();
 ciz();
 gundemYukle();
 karikaturBaslat();

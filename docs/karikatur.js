@@ -163,7 +163,7 @@ async function karikaturGaleriDoldur() {
   const kutu2 = document.getElementById('karikatur-izgara');
   if (!kutu2) return;
   kutu2.innerHTML = karikatur.adresler.length
-    ? karikatur.adresler.map((a, i) => `<button type="button" data-karikatur="ac" data-i="${i}">
+    ? karikatur.adresler.map((a, i) => `<button type="button" data-karikatur="ac" data-i="${i}"${okunduMu(`r:${a.ad}`) ? ' class="okundu"' : ''}>
         <img src="${a.url}" alt="" loading="lazy"></button>`).join('')
     : `<p class="bos-satir">${karikatur.calisiyor ? esc(karikatur.durum)
       : karikaturParola() ? 'Henüz karikatür yok. Ayarlar → Karikatürleri yenile.' : 'Ayarlar → Karikatürler bölümüne parolayı yazıp yenile.'}</p>`;
@@ -193,6 +193,8 @@ function karikaturBuyukCiz() {
     kutu = document.querySelector('.karikatur-buyuk');
     sahneBagla(kutu.querySelector('.karikatur-sahne'));
   }
+  okunduYap(`r:${karikatur.adresler[i].ad}`);
+  document.querySelector(`#karikatur-izgara [data-i="${i}"]`)?.classList.add('okundu');
   Object.assign(gorunum, { olcek: 1, x: 0, y: 0, kaydir: 0 });
   kutu.querySelectorAll('.karikatur-kare').forEach(kare => {
     const k = Number(kare.dataset.k);

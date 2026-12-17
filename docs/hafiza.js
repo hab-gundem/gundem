@@ -63,12 +63,13 @@ function hafizaCiz(tur, a, b) {
 
 function hafizaListeKarti(kart) {
   const ilk = (kart.metin || [])[0] || '';
-  return `<li class="konu-karti">
+  const okundu = okunduMu(`h:${kart.id}`);
+  return `<li class="konu-karti${okundu ? ' okundu' : ''}">
     <a href="#/hafiza/k/${encodeURIComponent(kart.id)}">
       <h2>${esc(kart.baslik)}</h2>
       <p>${esc(ilk)}</p>
       <div class="meta">${kartEtiketleri(kart).map((e, i) => i ? `<span>${esc(e)}</span>` : `<span class="etiket">${esc(e)}</span>`).join('')}
-        ${kart.yazar ? `<span>${esc(kart.yazar)}</span>` : ''}</div>
+        ${kart.yazar ? `<span>${esc(kart.yazar)}</span>` : ''}${okundu ? '<span>✓ okundu</span>' : ''}</div>
     </a>
     ${yildizDugmesi(kart.id)}
   </li>`;
@@ -122,6 +123,7 @@ function hafizaKartCiz(id, tekrardan) {
     $icerik.innerHTML = `<div class="bos">${gundem || gundemHatasi ? 'Bu kart bulunamadı.' : 'Yükleniyor…'}</div>`;
     return;
   }
+  okunduYap(`h:${id}`);
   const k = depo.konular[id];
   if (k && tekrardan) { k.tekrardanAcilma = new Date().toISOString(); depoYaz(); }
   const b = hafizaBolumu(kart);
