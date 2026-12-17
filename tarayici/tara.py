@@ -1303,7 +1303,6 @@ HAFIZA_KATEGORILERI = {
                                  "Tevrat'taki kişiler", "Eski Ahit'teki kişiler"]),
     "soz": ("", []),  # yalnızca SOZ_YAZARLARI (Vikisöz)
     "siir": ("", []),  # Ömer Hayyam rubaileri (Vikikaynak'ta yok, aşağıdaki siteden)
-    "yetiskin": ("", []),  # müstehcen divan şiiri; metinler tarayici/yetiskin/ altında
     "hiciv": ("", []),  # Neyzen Tevfik, Şair Eşref; metinler tarayici/hiciv/hiciv.json
     "replik": ("", []),  # yerli ve yabancı film replikleri; tarayici/replik/replik.json
 }
@@ -1460,31 +1459,6 @@ def _gunun_rubaisi(gun: str) -> dict | None:
     return None
 
 
-YETISKIN_DOSYALARI = ["sevk-engiz.json", "zenanname.json"]  # tarayici/yetiskin/ altında; {eser, yazar, kaynak, link, beyitler}
-YETISKIN_BEYIT = 12                       # günün parçası kaç beyit
-
-
-def _gunun_yetiskin_parcasi(gun: str) -> dict | None:
-    """Eserlerden birinin tarihe bağlı rastgele bir yerinden YETISKIN_BEYIT beyitlik parça."""
-    dizin = os.path.join(os.path.dirname(os.path.abspath(__file__)), "yetiskin")
-    dosya = _gunun_sirasi(YETISKIN_DOSYALARI, "yetiskin", gun)[0]
-    with open(os.path.join(dizin, dosya), encoding="utf-8") as f:
-        eser = json.load(f)
-    beyitler = eser["beyitler"]
-    if not beyitler:
-        return None
-    adet = min(YETISKIN_BEYIT, len(beyitler))
-    bas = int(hashlib.sha1(f"{gun}|yetiskin|{dosya}".encode()).hexdigest(), 16) % (len(beyitler) - adet + 1)
-    parca = beyitler[bas:bas + adet]
-    bolumler = list(dict.fromkeys(b["bolum"] for b in parca if b.get("bolum")))
-    return {"bolum": "yetiskin", "baslik": f"{eser['eser']} ({bas + 1}-{bas + adet}. beyitler)",
-            "yazar": eser["yazar"], "metin": [b["b"] for b in parca],
-            **({"anlam": [b.get("a", "") for b in parca], "anlam_notu": eser.get("anlam_notu", "")}
-               if any(b.get("a") for b in parca) else {}),
-            "bilgi": "\n".join(bolumler), "bilgi_baslik": "Eserin bölümü",
-            "link": eser["link"], "gorsel": "", "kaynak": eser["kaynak"]}
-
-
 def _gunun_hicvi(gun: str) -> dict | None:
     """tarayici/hiciv/hiciv.json'dan tarihe bağlı bir hiciv."""
     dosya = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hiciv", "hiciv.json")
@@ -1532,8 +1506,6 @@ def hafiza_kartlari() -> list[dict]:
                 kart = _gunun_sozu(_gunun_sirasi(SOZ_YAZARLARI, tur, gun))
             elif tur == "siir":
                 kart = _gunun_rubaisi(gun)
-            elif tur == "yetiskin":
-                kart = _gunun_yetiskin_parcasi(gun)
             elif tur == "hiciv":
                 kart = _gunun_hicvi(gun)
             elif tur == "replik":

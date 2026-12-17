@@ -113,7 +113,8 @@ const bugunTekrarlandi = id => (depo.konular[id]?.tekrarlar || []).some(t => t.t
 // kat verilirse yalnızca o kategorinin (gundem/spor) konuları
 function bekleyenTekrar(kat) {
   return Object.entries(depo.konular)
-    .filter(([id, k]) => vadesiGeldi(k) && !bugunTekrarlandi(id) && (!kat || kategori(k.veri || {}) === kat))
+    .filter(([id, k]) => vadesiGeldi(k) && !bugunTekrarlandi(id) && (!kat || kategori(k.veri || {}) === kat)
+      && !(k.veri?.kategori === 'hafiza' && !HAFIZA_BOLUMLERI[k.veri.bolum])) // kaldırılan hafıza bölümü
     .sort((a, b) => a[1].sonraki.localeCompare(b[1].sonraki))
     .map(([id]) => id);
 }

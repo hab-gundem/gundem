@@ -14,7 +14,6 @@ const HAFIZA_BOLUMLERI = {
   fikra: { ad: 'Fıkralar', altlar: ['Normal', 'Yetişkin'], kime: true, ek: 'Notum',
     soru: 'Fıkrayı baştan sona anlat.' },
   siir: { ad: 'Şiirler', yazar: 'Şair', ek: 'Hikâyesi', soru: 'Şiiri ezberden söyle. Hikâyesi ne?' },
-  yetiskin: { ad: 'Yetişkin içerik', yazar: 'Şair', ek: 'Notum', soru: 'Beyitleri hatırla. Ne anlatıyor?' },
   hiciv: { ad: 'Hicivler', yazar: 'Şair', ek: 'Kimi, neyi hicvediyor (bağlam)', soru: 'Hicvi söyle. Kimi, neden hicvediyor?' },
   sarki: { ad: 'Şarkı ve türküler', altlar: ['Şarkı', 'Türkü'], yazar: 'Söz / müzik / yöre', ek: 'Hikâyesi',
     soru: 'Sözlerini söyle. Hikâyesi ne?' },
@@ -77,7 +76,7 @@ function hafizaListeKarti(kart) {
 
 function hafizaAnaCiz() {
   $baslik.textContent = 'Hafıza';
-  const bugunku = gundem?.hafiza || [];
+  const bugunku = (gundem?.hafiza || []).filter(k => HAFIZA_BOLUMLERI[k.bolum]); // kaldırılan bölümün kartı gelmesin
   $icerik.innerHTML = `
     <section class="bolum ilk"><h3>Günün kartları</h3>
       ${bugunku.length
