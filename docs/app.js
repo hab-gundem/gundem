@@ -269,7 +269,7 @@ function koseCiz() {
       <h3>${esc(kaynak)}</h3>
       ${liste.map(y => `<a class="yorum kose-yazi${okunduMu(koseAnahtari(y)) ? ' okundu' : ''}" data-okunan="${esc(koseAnahtari(y))}"
           href="${y.metin?.length ? `#/kose/${y.i}` : `${guvenliAdres(y.link)}" target="_blank" rel="noopener`}">
-        ${y.yazar ? `<div class="yorum-ust">${esc(y.yazar)}</div>` : ''}
+        <div class="yorum-ust">${y.yazar ? esc(y.yazar) : ''}<span class="okundu-etiket">✓ okundu</span></div>
         <div class="yorum-baslik">${esc(y.baslik)}</div>
       </a>`).join('')}
     </section>`).join('');

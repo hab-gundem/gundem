@@ -203,7 +203,9 @@ main { max-width: 720px; margin: 0 auto; padding: 16px; }
 .karikatur-izgara button.okundu::after { content: '✓'; position: absolute; right: 4px; bottom: 4px; width: 20px; height: 20px;
   line-height: 20px; text-align: center; font-size: 13px; border-radius: 50%; background: var(--iyi); color: #fff; }
 /* okunan köşe yazısı ve bağlantılar */
-.kose-yazi.okundu { opacity: .55; }
+.kose-yazi.okundu { opacity: .6; border-left: 4px solid var(--iyi); padding-left: 10px; }
+.kose-yazi .okundu-etiket { display: none; }
+.kose-yazi.okundu .okundu-etiket { display: inline; margin-left: 8px; color: var(--iyi); font-weight: 700; }
 .kose-yazi.okundu .yorum-baslik::after, a.yorum-baslik.okundu::after,
 .haberler a.okundu::after, .zaman-cizgisi a.okundu::after { content: ' ✓'; color: var(--iyi); font-weight: 600; }
 .haberler a.okundu, .zaman-cizgisi a.okundu, a.yorum-baslik.okundu { color: var(--soluk); }
